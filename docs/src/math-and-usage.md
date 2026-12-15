@@ -4,11 +4,8 @@ Integer order and degree are bounded by $0 \leq m \leq n$. The parameter $c$ and
 
 ## [Precision and outputs](@id precision-and-outputs)
 
-~~~@setup usage
-using SpheroidalWaves
-~~~
-
 ~~~@example usage
+using SpheroidalWaves # hide
 s = smn(1, 2, 1.25, [-0.3, 0.3]; precision=:quad)
 r = rmn(1, 2, 1.25, 2.0; precision=:quad)
 s.value

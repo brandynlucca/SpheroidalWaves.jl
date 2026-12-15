@@ -4,11 +4,8 @@ All examples use ordinary numeric arguments. Add `precision=:quad` for quad prec
 
 ## Expansion coefficients and connection factors
 
-```@setup tools
-using SpheroidalWaves
-```
-
 ```@example tools
+using SpheroidalWaves # hide
 d = dmn(1, 2, 1.25)   # angular expansion coefficients
 K = kmn(1, 2, 1.25)   # joining factor
 A = amn(1, 2, 1.25)   # radial factor, also accepts negative order
