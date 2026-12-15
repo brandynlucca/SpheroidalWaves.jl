@@ -1258,10 +1258,12 @@ normalization throws `DomainError`, as for `rmn`.
 
 Use the normalized Wronskian error to check consistency:
 
-```julia
-errors = radial_wronskian(0, 1, 2.0, [1.5, 2.0, 3.0];
-    precision=:quad, form=:error)
-maximum(errors)
+```jldoctest
+julia> errors = radial_wronskian(0, 1, 2.0, [1.5, 2.0, 3.0];
+           precision=:quad, form=:error);
+
+julia> maximum(errors) < 1e-30
+true
 ```
 
 Normalized forms preserve scaling during intermediate products.
@@ -1461,9 +1463,14 @@ Unresolved curvature returns action `:unresolved` in quad precision. Integral li
     Metadata supplies diagnostics, not error bounds. Near coalescing complex
     eigenvalues, parameter derivatives can be ill-conditioned.
 
-```julia
-jacobian_eigen(1, 2, 1.25; precision=:quad)
-jacobian_eigen(0, 2, 1.0; operator=:concentration, diagnostics=true)
+```jldoctest
+julia> Float64(jacobian_eigen(1, 2, 1.25; precision=:quad))
+1.041344475752298
+
+julia> j = jacobian_eigen(0, 2, 1.0; operator=:concentration, diagnostics=true);
+
+julia> j.metadata.conditioning_flag
+:good
 ```
 """
 function jacobian_eigen(m::Integer, n::Integer, c::Union{Real, Complex};
@@ -2112,10 +2119,17 @@ establish derivative accuracy, and derivative estimates are likewise not
 certified bounds. Additional real-coordinate comparisons run only with
 `diagnostics=true` and can cost more than the requested wave evaluation.
 
-```julia
-accuracy(0, 1, 2.0, [1.5]; kind=2)
-a = accuracy(0, 2, 1.0, [0.3]; target=:angular, diagnostics=true)
-a.diagnostics[1].derivative.absolute_error
+```jldoctest
+julia> only(accuracy(0, 1, 2.0, [1.5]; kind=2)) > 10
+true
+
+julia> a = accuracy(0, 2, 1.0, [0.3]; target=:angular, diagnostics=true);
+
+julia> a.diagnostics[1].derivative.status
+:estimated
+
+julia> a.diagnostics[1].derivative.absolute_error < 1e-12
+true
 ```
 """
 function accuracy(
