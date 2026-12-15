@@ -4,10 +4,17 @@ All examples use ordinary numeric arguments. Add `precision=:quad` for quad prec
 
 ## Expansion coefficients and connection factors
 
-```julia
+```@setup tools
+using SpheroidalWaves
+```
+
+```@example tools
 d = dmn(1, 2, 1.25)   # angular expansion coefficients
 K = kmn(1, 2, 1.25)   # joining factor
 A = amn(1, 2, 1.25)   # radial factor, also accepts negative order
+@assert d.converged # hide
+@assert isfinite(K) && isfinite(A) # hide
+@assert amn(1, 2, 0.0) == 1 && kmn(1, 2, 0.0) == 0 && kmn(0, 0, 0.0) == 1 # hide
 ```
 
 `dmn` returns `degrees`, `coefficients`, the coefficient derivatives, and convergence metadata. The coefficients expand `smn` in the Ferrers basis:
@@ -30,17 +37,20 @@ All three support real or complex parameters, both geometries and precisions. By
 Use `basis=:orthonormal` for coefficients multiplying $\mathsf P_l^m/\sqrt{2(l+m)!/((2l+1)(l-m)!)}$. This changes the basis,
 independently of the wave normalization selected by `normalize`. Set `derivatives=false` when parameter sensitivities are not needed. The derivative fields then contain `nothing`. A degree range returns a vector of coefficient results and shares native expansion work when available.
 
-```julia
+```@example tools
 coefficients = dmn(1, 2:8, 10.0; normalize=true,
                    basis=:orthonormal, derivatives=false, precision=:quad)
-dmn(1, 2, 5//4; precision_bits=256)
+d256 = dmn(1, 2, 5//4; precision_bits=256)
+@assert length(coefficients) == 7 && all(r.dcoefficients_dc === nothing for r in coefficients) # hide
+@assert all(isapprox(sum(abs2, r.coefficients), 1; rtol=1e-30) for r in coefficients) # hide
+@assert d256.converged && precision(first(d256.coefficients)) == 256 # hide
 ```
 
 ## Combined evaluation
 
 Request angular, radial, and coefficient results together when they share the same order and parameter. Use `spheroid=:prolate` (the default) or `spheroid=:oblate` to select the geometry:
 
-```julia
+```@example tools
 result = spheroidal(1, 2:8, 10.0; eta=[-0.4, 0.25], x=1.2,
                     coefficients=true, normalize=true, kind=3,
                     basis=:orthonormal, precision=:quad)
@@ -50,6 +60,10 @@ result.coefficients[1].coefficients
 
 oblate = spheroidal(1, 2:8, 10.0; spheroid=:oblate,
                     eta=[-0.4, 0.25], x=[0.0, 0.5], kind=3, precision=:quad)
+@assert size(result.angular.value) == (2, 7) && size(result.radial.derivative) == (1, 7) # hide
+@assert isapprox(result.angular.value[:, 1], smn(1, 2, 10.0, [-0.4, 0.25]; normalize=true, precision=:quad).value; rtol=1e-30) # hide
+@assert isapprox(result.radial.value[:, 3], rmn(1, 4, 10.0, 1.2; kind=3, precision=:quad).value; rtol=1e-30) # hide
+@assert size(oblate.angular.value) == (2, 7) && size(oblate.radial.value) == (2, 7) # hide
 ```
 
 Omit `eta`, `x`, or `coefficients` to omit that result. Set `derivatives=false` to omit coordinate derivatives, or `parameter_derivatives=true` to request coefficient sensitivities. Scalar degrees produce the same vector shapes as
@@ -71,10 +85,12 @@ Real prolate evaluations can share a native expansion. Additional radial coordin
 
 The angular and radial equations share $\lambda_{mn}(c)$, with $\lambda_{mn}(0) = n(n+1)$. Both geometries and real or complex parameters are supported.
 
-~~~julia
+~~~@example tools
 eigenvalue(1, 2, 1.25; precision=:quad)
 eigenvalue(1, 2, 1.25; spheroid=:oblate, precision=:quad)
 eigenvalue(1, 2, 5//4; precision_bits=256)
+@assert isapprox(eigenvalue(1, 2, 5//4; precision_bits=256), eigenvalue(1, 2, 1.25; precision=:quad); rtol=1e-30) # hide
+@assert eigenvalue(1, 2, 0.0) == 6 # hide
 ~~~
 
 ### Concentration and finite Fourier eigenvalues
@@ -97,18 +113,25 @@ The sinc kernel is $\frac{c}{\pi}$ at $x=t$. For $c \geq 0$,
 
 These conventions follow [DLMF 30.15](https://dlmf.nist.gov/30.15) with the interval scaled to $[-1,\,1]$.
 
-~~~julia
+~~~@example tools
 eigenvalue(0, 2, 1.0; operator=:concentration, precision=:quad)
 eigenvalue(0, 2, 1.0; operator=:fourier, precision=:quad)
 eigenvalue(0, 0, 50.0; operator=:concentration,
     form=:complement, precision=:quad)
+Λ, μ = (eigenvalue(0, 2, 1.0; operator, precision=:quad) for operator in (:concentration, :fourier)) # hide
+@assert 0 < Λ < 1 && isapprox(μ, (-im)^2 * sqrt(2 * big(π) * Λ); rtol=1e-30) # hide
+@assert 0 < eigenvalue(0, 0, 50.0; operator=:concentration, form=:complement, precision=:quad) < 1e-40 # hide
+@assert eigenvalue(0, 2, 0.0; operator=:concentration) == 0 # hide
+@assert eigenvalue(0, 0, 0.0; operator=:fourier) == 2 && eigenvalue(0, 1, 0.0; operator=:fourier) == 0 # hide
+@assert eigenvalue(0, 0, 0.0; operator=:concentration, form=:log) == -Inf # hide
+@assert eigenvalue(0, 0, 0.0; operator=:concentration, form=:complement) == 1 # hide
 ~~~
 
 !!! note "Integral-operator domain"
     Requires $m=0$, $n \geq 0$, `spheroid=:prolate`, and finite real $c \geq 0$. At $c=0$, all $\Lambda_n=0$; $\mu_0=2$ and $\mu_n=0$ for $n > 0$.
 
 !!! tip "Small eigenvalues and complements"
-    `form=:log` returns $\log(\Lambda_n)$; `form=:complement` returns $1-\Lambda_n$. Use these directly when $\Lambda_n$ rounds to zero or one. At $c=1$, they return $-\infty$ and $1$, respectively.
+    `form=:log` returns $\log(\Lambda_n)$; `form=:complement` returns $1-\Lambda_n$. Use these directly when $\Lambda_n$ rounds to zero or one. At $c=0$, they return $-\infty$ and $1$, respectively.
 
 ## Parameter derivatives
 
@@ -120,12 +143,24 @@ The Jacobians differentiate with respect to $c$. Coordinate derivatives are retu
 | `jacobian_smn(m,n,c,eta)` | `dvalue_dc` = $\partial S / \partial c$, `dderivative_dc` = $\partial^2S/(\partial c \partial \eta)$ |
 | `jacobian_rmn(m,n,c,x)` | `dvalue_dc` = $\partial R / \partial c$, `dderivative_dc` = $\partial^2 R /(\partial c \partial x)$ |
 
-~~~julia
+~~~@example tools
 jacobian_smn(1, 2, 1.25, [0.3]; kind=2, precision=:quad)
 jacobian_rmn(1, 2, 1.25, [2.0]; kind=2, precision=:quad)
 jacobian_eigen(0, 2, 1.0; operator=:concentration, precision=:quad)
 jacobian_eigen(0, 2, 1.0; operator=:fourier, precision=:quad)
 jacobian_smn(1, 2, 1.25, [0.3]; order=2, diagnostics=true)
+h = big"1e-12" # hide
+Λh(c) = eigenvalue(0, 2, c; operator=:concentration, precision=:quad) # hide
+dΛ = jacobian_eigen(0, 2, 1.0; operator=:concentration, precision=:quad) # hide
+@assert isapprox(dΛ, (Λh(1 + h) - Λh(1 - h)) / 2h; rtol=1e-12) # hide
+Qh(c) = only(smn(1, 2, c, [0.3]; kind=2, precision=:quad).value) # hide
+dQ = only(jacobian_smn(1, 2, 1.25, [0.3]; kind=2, precision=:quad).dvalue_dc) # hide
+@assert isapprox(dQ, (Qh(big"1.25" + h) - Qh(big"1.25" - h)) / 2h; rtol=1e-12) # hide
+@assert propertynames(jacobian_smn(1, 2, 1.25, [0.3]; order=2, diagnostics=true))[1:2] == (:d2value_dc2, :d2derivative_dc2) # hide
+@assert jacobian_eigen(0, 0, 0.0; operator=:concentration) ≈ 2 / π # hide
+@assert jacobian_eigen(0, 1, 0.0; operator=:fourier) ≈ -2im / 3 # hide
+@assert jacobian_eigen(0, 0, 0.0; operator=:fourier, order=2) ≈ -2 / 9 # hide
+@assert jacobian_eigen(0, 2, 0.0; operator=:fourier, order=2) ≈ -8 / 45 # hide
 ~~~
 
 `order=2` selects second parameter derivatives. Wave results use `d2value_dc2` and `d2derivative_dc2`. Complex results use suffixes `dcreal2`, `dcreal_dcimag`, and `dcimag2`. These calculations difference analytic first derivatives with fourth-order stencils. `h` controls the step and `diagnostics=true` adds shared step-refinement diagnostics. Standard radial and positive-bandwidth integral stencils require $2h < |c|$.
@@ -158,16 +193,18 @@ For order 1 and complex $c=a+ib$, results contain real- and imaginary-direction 
 \Lambda_n(c)=\Lambda_{\mathrm{target}}.
 ~~~
 
-~~~julia
+~~~@example tools
 target = eigenvalue(1, 2, 1.25; precision=:quad)
 root = find_c_for_eigenvalue(1, 2, target;
     bracket=(0.5, 2.0), precision=:quad)
+@assert root.converged && isapprox(root.c, 1.25; rtol=1e-25) # hide
 
 root = find_c_for_eigenvalue(0, 0, 0.999;
     operator=:concentration, bracket=(0.0, 10.0), precision=:quad)
 root.c
 root.converged
 root.residual
+@assert root.converged && isapprox(eigenvalue(0, 0, root.c; operator=:concentration, precision=:quad), 0.999; rtol=1e-25) # hide
 ~~~
 
 `bracket=(c_lo,c_hi)` is required: finite endpoints with `c_lo<c_hi` whose eigenvalues enclose the target. Concentration inversion also requires `c_lo>=0`. An endpoint matching within tolerance is returned immediately. `maxiter=160` limits iterations; `use_jacobian=true` permits Newton steps. With `false`, separation inversion uses secant/bisection and concentration uses bisection.
@@ -196,13 +233,16 @@ See [`find_c_for_eigenvalue`](@ref) for tolerance defaults and stopping criteria
 
 ## Eigenvalue sweeps
 
-~~~julia
+~~~@example tools
 sweep = eigenvalue_sweep(1, 2, [0.5, 1.0, 1.5]; precision=:quad)
 sweep.lambda
 
 path = ComplexF64[2, 2+3im, 3im, 0, 2]
 continued = eigenvalue_sweep(0, 0, path; precision=:quad)
 continued.selected_n
+@assert isapprox(sweep.lambda, [eigenvalue(1, 2, c; precision=:quad) for c in (0.5, 1.0, 1.5)]; rtol=1e-30) # hide
+@assert first(continued.selected_n) == 0 && last(continued.selected_n) == 2 # hide
+@assert isapprox(last(continued.lambda), eigenvalue(0, 2, 2.0; precision=:quad); rtol=1e-30) # hide
 ~~~
 
 Sweeps track separation constants only. Real grids must be monotone; complex grids specify an ordered piecewise-linear path.
@@ -221,11 +261,15 @@ Sweeps track separation constants only. Real grids must be monotone; complex gri
 
 ## Multiple degrees
 
-~~~julia
+~~~@example tools
 smn(1, 1:24, 1.25, [-0.7, 0.2, 0.8];
     spheroid=:oblate, precision=:quad, normalize=true)
 rmn(1, 1:24, 1.25, [0.4, 1.0, 3.0];
     spheroid=:oblate, precision=:quad, kind=3, scaled=true)
+Sd = smn(1, 1:24, 1.25, [-0.7, 0.2, 0.8]; spheroid=:oblate, precision=:quad, normalize=true) # hide
+Rd = rmn(1, 1:24, 1.25, [0.4, 1.0, 3.0]; spheroid=:oblate, precision=:quad, kind=3, scaled=true) # hide
+@assert size(Sd.value) == (3, 24) && size(Rd.value.mantissa) == (3, 24) # hide
+@assert isapprox(Sd.value[:, 5], smn(1, 5, 1.25, [-0.7, 0.2, 0.8]; spheroid=:oblate, precision=:quad, normalize=true).value; rtol=1e-30) # hide
 ~~~
 
 Rows correspond to coordinates; columns correspond to degrees. A scalar coordinate gives one row. Single-degree calls return vectors, including length-one vectors for scalar coordinates.
@@ -236,7 +280,7 @@ Rows correspond to coordinates; columns correspond to degrees. A scalar coordina
 f=M\,10^E,\qquad \ell=\frac{f'}{f}.
 ~~~
 
-~~~julia
+~~~@example tools
 s = smn(200, 200, 0.0, 0.3; scaled=true, logderivative=true)
 s.value.mantissa
 s.value.exponent
@@ -244,6 +288,10 @@ s.logderivative
 
 r = rmn(1, 2, 1.25, 2.0;
     kind=2, precision=:quad, scaled=true, logderivative=true)
+@assert only(s.logderivative) ≈ -200 * 0.3 / (1 - 0.3^2) # hide
+@assert all(1 .<= abs.(s.value.mantissa) .< 10) # hide
+unscaled = rmn(1, 2, 1.25, 2.0; kind=2, precision=:quad) # hide
+@assert isapprox(r.logderivative, unscaled.derivative ./ unscaled.value; rtol=1e-30) # hide
 ~~~
 
 With `scaled=true`, `value` and `derivative` each contain `mantissa` and integer `exponent` arrays. For finite nonzero values, $1 \leq | \mathrm{mantissa} | < 10$. Complex mantissas use a common exponent for both components; zeros and nonfinite values use exponent zero.
@@ -265,11 +313,16 @@ R''=\frac{-2xR'-
 \left(c^2x^2-\lambda-\frac{\sigma m^2}{x^2-\sigma}\right)R}{x^2-\sigma}.
 ~~~
 
-~~~julia
+~~~@example tools
 s = smn(1, 2, 1.25, 0.3; second_derivative=true, precision=:quad)
 r = rmn(1, 2, 1.25, 2.0; second_derivative=true, precision=:quad)
 s.second_derivative
 r.second_derivative
+λ, c, η, x = eigenvalue(1, 2, 1.25; precision=:quad), big(1.25), big(0.3), big(2.0) # hide
+S, dS = only(s.value), only(s.derivative) # hide
+R, dR = only(r.value), only(r.derivative) # hide
+@assert isapprox(only(s.second_derivative), (2η * dS - (λ - c^2 * η^2 - 1 / (1 - η^2)) * S) / (1 - η^2); rtol=1e-28) # hide
+@assert isapprox(only(r.second_derivative), (-2x * dR - (c^2 * x^2 - λ - 1 / (x^2 - 1)) * R) / (x^2 - 1); rtol=1e-28) # hide
 ~~~
 
 Both options also work with scaled outputs and degree ranges.
@@ -299,9 +352,10 @@ W=R_1R_2'-R_1'R_2,\qquad
 
 Every form returns a vector, including for scalar $x$. Raw and normalized entries are complex; error entries are real. Normalized forms preserve scaling in intermediate products. Complex $c$ is accepted under the same conventions as `rmn`; the unit-normalization check stated above is for real $c > 0$.
 
-~~~julia
+~~~@example tools
 radial_wronskian(1, 2, 1.25, [1.5, 2.0, 4.0];
     precision=:quad, form=:error)
+@assert all(radial_wronskian(1, 2, 1.25, [1.5, 2.0, 4.0]; precision=:quad, form=:error) .< 1e-30) # hide
 ~~~
 
 The prolate identity is [DLMF 30.11.7](https://dlmf.nist.gov/30.11#E7), while the oblate factor follows its radial equation and normalization.
@@ -328,20 +382,25 @@ Positive entries estimate decimal digits. `0` reports no reliable digits and `-1
 !!! note "Default estimates"
     For real coordinates, only radial `kind=2` has a native radial estimator, so the default radial call (`kind=1`) returns `-1`. Angular second-kind, endpoint, small-parameter ($|c| \leq 10^{-4}$), purely imaginary complex-parameter, and refined expansion evaluations and static radial normalization have no native digit estimates. See [`accuracy`](@ref).
 
-~~~julia
+~~~@example tools
 accuracy(0, 1, 2.0, [1.5]; target=:radial, kind=2)
 accuracy(0, 2, 1.0, [0.3]; target=:angular, normalize=true, precision=:quad)
 accuracy(0, 2, 0.0, [0.3]; target=:angular) # [-1]
+@assert only(accuracy(0, 1, 2.0, [1.5]; target=:radial, kind=2)) > 10 # hide
+@assert only(accuracy(0, 2, 1.0, [0.3]; target=:angular, normalize=true, precision=:quad)) > 25 # hide
+@assert accuracy(0, 2, 0.0, [0.3]; target=:angular) == [-1] # hide
+@assert accuracy(0, 1, 2.0, [1.5]; target=:radial) == [-1] # hide
 ~~~
 
 Add `diagnostics=true` for separate `value` and `derivative` records containing `digits`, `absolute_error`, `relative_error` and `status`. The top-level `digits` remains the default estimate. Higher precision and longer expansions provide additional estimates for real first-kind angular functions and standard radial kinds 1–4. Complex coordinates use higher precision and halved continuation steps. `method`, `working_precision` (bits) and `terms` describe the comparison. These optional calculations add evaluation cost.
 
 Statuses distinguish `:estimated`, `:unavailable`, `:refinement_failed`, `:nonfinite` and `:singularity`. At zeros, absolute estimates remain useful while relative errors are `NaN` and digit counts are `-1`. Errors use `BigFloat` to preserve small values. Finite endpoint limits, real angular kind 2 and real static radial normalization retain unavailable component estimates.
 
-~~~julia
+~~~@example tools
 a = accuracy(1, 2, 1.25, [0.3 + 0.2im]; target=:angular, diagnostics=true)
 a.diagnostics[1].derivative.absolute_error
 a.diagnostics[1].derivative.status
+@assert a.diagnostics[1].derivative.status === :estimated && a.diagnostics[1].derivative.absolute_error < 1e-12 # hide
 ~~~
 
 !!! warning "Diagnostics are not error bounds"
