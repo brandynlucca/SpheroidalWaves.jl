@@ -31,3 +31,6 @@ Primes denote derivatives with respect to the angular coordinate $\eta$ or the r
 | [Kirby (2006)](https://doi.org/10.1016/j.cpc.2006.06.006) | $\lambda_{mn}$, $S_{mn}$, $R_{mn}^{(1)}$ |
 | [Karoui and Moumni (2008)](https://doi.org/10.1016/j.acha.2007.06.004) | $\Lambda_n$, $S_{mn}$ |
 | [Osipov and Rokhlin (2014)](https://doi.org/10.1016/j.acha.2013.04.002) | $\lvert\mu_n\rvert$, $\mu_n S_n$ |
+
+!!! note "Angular sign convention"
+    For the prolate mode $m=0$, $n=1$, `Wolfram|Alpha` can reverse the signs of $S_{01}$, $S_{01}'$, $Q$ and $Q'$ together as $c$ increases. SpheroidalWaves.jl follows the [DLMF sign convention](https://dlmf.nist.gov/30.4#E1), $S_{01}'(c,0)>0$.
