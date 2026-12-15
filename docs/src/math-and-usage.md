@@ -153,7 +153,7 @@ Q(0,\eta)=\mathsf Q_n^m(\eta),
 Here $P$ is the default first-kind function, and $A$ denotes the joining sums in [DLMF 30.11.4](https://dlmf.nist.gov/30.11#E4). The second-kind convention is specified by [DLMF 30.5](https://dlmf.nist.gov/30.5) and [30.8(ii)](https://dlmf.nist.gov/30.8#ii).
 
 !!! warning "Second-kind normalization and endpoints"
-    `normalize=true` is unsupported for `kind=2`. Values and coordinate derivatives diverge at $\eta \pm 1$ and return signed one-sided infinities. Singular or numerically unresolved normalization raises an error.
+    `normalize=true` is unsupported for `kind=2`. Values and coordinate derivatives diverge at $\eta = \pm 1$ and return signed one-sided infinities. Singular or numerically unresolved normalization raises an error.
 
 ## Radial functions
 
@@ -191,9 +191,9 @@ Complex coordinates continue the real-coordinate normalization on these cuts:
 
 | Function | Excluded coordinates |
 |:--|:--|
-| Angular | Real rays `z < -1` and `z > 1` |
-| Prolate radial | Real segment `-1 ≤ z < 1` |
-| Oblate radial | Imaginary rays `z=iy`, `abs(y) ≥ 1` |
+| Angular | Real rays $z < -1$ and $z > 1$ |
+| Prolate radial | Real segment $-1 \leq z < 1$ |
+| Oblate radial | Imaginary rays $z = iy$, $\|y\| \leq 1$ |
 
 Angular $z = \pm 1$ and prolate $z=1$ retain their one-sided endpoint conventions. Oblate continuation passes through $z=0$. Coordinate order does not change the branch. Complex coordinates support the same derivative, scaling, and degree-range options. Use `accuracy(...; diagnostics=true)` for convergence and conditioning estimates.
 
@@ -207,9 +207,7 @@ rmn(1, 2, 1.25, [1.5 + 0.2im, 2.0 - 0.1im]; kind=3)
 For complex `c`, scalar `eigenvalue`, `smn`, and `rmn` follow degree `n` from `real(c)` along the vertical segment to `c`. Angular normalization and phase follow that branch.
 
 !!! warning "Branch points"
-    Eigenmodes can exchange around a complex branch point.
-    Use `eigenvalue_sweep` to specify another continuation path.
-    Unresolved paths raise an error.
+    Eigenmodes can exchange around a complex branch point. Use `eigenvalue_sweep` to specify another continuation path. Unresolved paths raise an error.
 
 ## Further calculations
 

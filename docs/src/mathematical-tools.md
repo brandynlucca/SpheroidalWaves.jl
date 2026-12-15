@@ -63,9 +63,9 @@ Real prolate evaluations can share a native expansion. Additional radial coordin
 
 | `operator` | Result | `form` |
 |:--|:--|:--|
-| `:separation` (default) | Separation constant `λₘₙ(c)` | `:value` |
-| `:concentration` | Concentration eigenvalue `Λₙ(c)` | `:value`, `:log`, `:complement` |
-| `:fourier` | Finite Fourier eigenvalue `μₙ(c)` | `:value` |
+| `:separation` (default) | Separation constant: $\lambda_{mn}(c)$ | `:value` |
+| `:concentration` | Concentration eigenvalue: $\Lambda_n(c)$ | `:value`, `:log`, `:complement` |
+| `:fourier` | Finite Fourier eigenvalue: $\mu_n(c)$ | `:value` |
 
 ### Separation constant
 
@@ -79,7 +79,7 @@ eigenvalue(1, 2, 5//4; precision_bits=256)
 
 ### Concentration and finite Fourier eigenvalues
 
-For the first-kind angular mode $S_{mn} = S_{0n}$` on $[-1,\,1]$:
+For the first-kind angular mode $S_{mn} = S_{0n}$ on $[-1,\,1]$:
 
 ~~~math
 \int_{-1}^{1}\frac{\sin(c(x-t))}{\pi(x-t)}S_n(t)\,dt
@@ -146,7 +146,7 @@ For order 1 and complex $c=a+ib$, results contain real- and imaginary-direction 
     First derivatives use analytic differentiation unless $h$ is supplied. `diagnostics=true` adds convergence diagnostics, not error bounds. Angular `kind=2` parameter derivatives return `NaN` at $\eta = \pm 1$. Radial calls at $c=0$ require `normalization=:static`.
 
 !!! note "Integral derivatives at zero"
-    First derivatives are $\Lambda_0^\prime = 2/\pi$ and $\mu_1^\prime = -2i/3$, otherwise zero. Second derivatives are $\mu_0^{\prime prime}=-2/9$ and $\mu_2^{\prime \prime}=-8/45$, otherwise zero. `form=:log` returns $-\infty$ and $\infty$ for order 1 and $-\infty$ for order 2. Logarithmic derivatives at zero require `h=nothing`.
+    First derivatives are $\Lambda_0^\prime = 2/\pi$ and $\mu_1^\prime = -2i/3$, otherwise zero. Second derivatives are $\mu_0^{\prime\prime}=-2/9$ and $\mu_2^{\prime \prime}=-8/45$, otherwise zero. `form=:log` returns $-\infty$ and $\infty$ for order 1 and $-\infty$ for order 2. Logarithmic derivatives at zero require `h=nothing`.
 
 ## Inverse bandwidth
 
@@ -185,9 +185,9 @@ For concentration, `form` defines the target:
 
 | Form | Target | Allowed range |
 |:--|:--|:--|
-| `:value` | `Λₙ` | `[0,1)` |
-| `:complement` | `1-Λₙ` | `(0,1]` |
-| `:log` | `log(Λₙ)` | `[-Inf,0)` |
+| `:value` | $\Lambda_n$ | $[0,1)$ |
+| `:complement` | $1 - \Lambda_n$ | $(0,1]$ |
+| `:log` | $\log(\Lambda_n)$ | $[-\infty,0)$ |
 
 !!! warning "Check convergence"
     Check `root.converged` before using `root.c`; `root.residual` uses the requested form. Unit concentration has no finite bandwidth. Zero concentration requires a bracket containing zero. Fourier inversion is unsupported. Set `atol` and `rtol` explicitly for tighter separation-constant inversion.
@@ -211,8 +211,8 @@ Sweeps track separation constants only. Real grids must be monotone; complex gri
 | Keyword | Effect |
 |:--|:--|
 | `branch_lock=true` | Continue by choosing among nearby degree labels; `false` keeps the original label |
-| `branch_window=1` | Search half-width around the previously selected degree `k`; real grids search `max(m,k-w):k+w`, complex paths search same-parity neighbors `k-2w, …, k+2w`, clipped below at the lowest valid degree of that parity |
-| `use_jacobian_predictor=true` | Real grids only: predict the second point with `dλ/dc`; if disabled or unreliable, use the preceding value. Later points use the slope between the previous two results |
+| `branch_window=1` | Half-width `w` of the degree search around the previously selected degree `k`. Real grids search `max(m, k-w):k+w`; complex paths search same-parity degrees `max(lowest, k-2w):2:k+2w`, where `lowest` is the smallest valid degree with the parity of `k` |
+| `use_jacobian_predictor=true` | Real grids only: predict the second point with $d\lambda/dc$. If disabled or unreliable, use the preceding value. Later points use the slope between the previous two results |
 
 `branch_window` must be nonnegative; zero fixes the degree label. It has no effect with `branch_lock=false`. `use_jacobian_predictor` has no effect for complex paths, which use angular-profile matching. Both geometries and `precision=:double`/`:quad` are supported.
 
