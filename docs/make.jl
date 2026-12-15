@@ -1,6 +1,12 @@
 using Documenter
 using SpheroidalWaves
 
+# The precision_bits examples need the MPFR backend, first shipped in SpheroidalWaves_jll 0.7.
+SpheroidalWaves.backend_library(; precision=:mpfr) === nothing &&
+    error("The documentation examples need the MPFR backend from SpheroidalWaves_jll 0.7 or later.")
+
+DocMeta.setdocmeta!(SpheroidalWaves, :DocTestSetup, :(using SpheroidalWaves); recursive=true)
+
 makedocs(
     sitename = "SpheroidalWaves.jl",
     modules = [SpheroidalWaves],
