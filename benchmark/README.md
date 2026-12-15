@@ -1,6 +1,6 @@
-# Offline comparisons
+# Benchmark comparisons
 
-Extract `benchmark-data.zip` into `benchmark/` and run either command from the repository root. The archive has no public download link.
+[Download the benchmark dataset (ZIP)](https://brandynlucca.github.io/SpheroidalWaves.jl/benchmark-data.zip), extract the archive into `benchmark/` and run either command from the repository root.
 
 ```sh
 julia --project=. benchmark/compare_wolfram.jl
