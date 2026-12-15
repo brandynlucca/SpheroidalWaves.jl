@@ -28,9 +28,9 @@ Numerical analysts and researchers solving differential equations or studying sp
 
 # State of the field
 
-The [`MathieuandSpheroidalWaveFunctions`](https://github.com/MathieuandSpheroidalWaveFunctions) collection (hereby abbreviated as `MSWF`) supplies the Fortran numerical foundation [@vanburen_mswf]. Prolate methods evaluate first-kind [@vanburen_boisvert2002] and second-kind radial functions and derivatives [@vanburen_boisvert2004]. Oblate methods cover real [@vanburen2017] and complex arguments [@vanburen2020]. The inherited solvers provide degree and angular batching, accuracy estimates, and compiler-selected double, quadruple, and hybrid arithmetic.
+The [`MathieuandSpheroidalWaveFunctions`](https://github.com/MathieuandSpheroidalWaveFunctions) collection (hereafter abbreviated as `MSWF`) supplies the Fortran numerical foundation [@vanburen_mswf]. Prolate methods evaluate first-kind [@vanburen_boisvert2002] and second-kind radial functions and derivatives [@vanburen_boisvert2004]. Oblate methods cover real [@vanburen2017] and complex arguments [@vanburen2020]. The inherited solvers provide degree and angular batching, accuracy estimates, and compiler-selected double, quadruple, and hybrid arithmetic.
 
-Precision and argument domains constrain reference calculations (Table \ref{tab:functions}). [`SpheroidalWaveFunctions.jl`](https://github.com/uvegege/SpheroidalWaveFunctions.jl) (`SWFunctions.jl`) uses `Float64` [@uvegege_swf], and [`SciPy`](https://docs.scipy.org/doc/scipy/reference/special.html#spheroidal-wave-functions) supplies real-parameter functions [@2020SciPy-NMeth]. [`echoSMs`](https://github.com/ices-tools-dev/echoSMs) [@echosms] and [`acousticTS`](https://github.com/brandynlucca/acousticTS) [@lucca_acousticts] expose prolate calculations. [`scattering`](https://github.com/radelman/scattering) supports arbitrary precision for real parameters [@adelman2014]. [\texttt{Wolfram Language}](https://reference.wolfram.com/language/guide/SpheroidalAndRelatedFunctions.html) supports arbitrary precision and complex arguments [@wolfram_mathematica], with related methods described by @falloon2003. The Julia extensions to `MSWF` in `SpheroidalWaves.jl` require broader arithmetic than `SWFunctions.jl` and complex-parameter support beyond `scattering`.
+Precision and argument domains constrain reference calculations (Table \ref{tab:functions}). [\texttt{SpheroidalWave\allowbreak Functions.jl}](https://github.com/uvegege/SpheroidalWaveFunctions.jl) (`SWFunctions.jl`) uses `Float64` [@uvegege_swf], and [`SciPy`](https://docs.scipy.org/doc/scipy/reference/special.html#spheroidal-wave-functions) supplies real-parameter functions [@2020SciPy-NMeth]. [`echoSMs`](https://github.com/ices-tools-dev/echoSMs) [@echosms] and [`acousticTS`](https://github.com/brandynlucca/acousticTS) [@lucca_acousticts] expose prolate calculations. [`scattering`](https://github.com/radelman/scattering) supports arbitrary precision for real parameters [@adelman2014]. [\texttt{Wolfram Language}](https://reference.wolfram.com/language/guide/SpheroidalAndRelatedFunctions.html) supports arbitrary precision and complex arguments [@wolfram_mathematica], with related methods described by @falloon2003. The Julia extensions to `MSWF` in `SpheroidalWaves.jl` require broader arithmetic than `SWFunctions.jl` and complex-parameter support beyond `scattering`.
 
 ```{=latex}
 \begin{table}[ht]
@@ -103,7 +103,7 @@ Parameter sensitivities complement coordinate derivatives for sensitivity analys
                 \rotatebox{90}{\hspace{4pt}\texttt{SciPy}\hspace{4pt}} & 
                 \rotatebox{90}{\hspace{4pt}\texttt{echoSMs}\hspace{4pt}} & 
                 \rotatebox{90}{\hspace{4pt}\texttt{acousticTS}\hspace{4pt}} & 
-                \rotatebox{90}{\hspace{4pt}\texttt{spheroidal}\hspace{4pt}} & 
+                \rotatebox{90}{\hspace{4pt}\texttt{scattering}\hspace{4pt}} & 
                 \rotatebox{90}{\hspace{4pt}\texttt{Wolfram}\hspace{4pt}} & 
                 \rotatebox{90}{\hspace{4pt}\texttt{SpheroidalWaves.jl}\hspace{4pt}} \\
             \hline
@@ -155,7 +155,7 @@ Concentration eigenvalues quantify finite-interval energy retention [@slepian_po
                 \rotatebox{90}{\hspace{4pt}\texttt{SciPy}\hspace{4pt}} &
                 \rotatebox{90}{\hspace{4pt}\texttt{echoSMs}\hspace{4pt}} &
                 \rotatebox{90}{\hspace{4pt}\texttt{acousticTS}\hspace{4pt}} &
-                \rotatebox{90}{\hspace{4pt}\texttt{spheroidal}\hspace{4pt}} &
+                \rotatebox{90}{\hspace{4pt}\texttt{scattering}\hspace{4pt}} &
                 \rotatebox{90}{\hspace{4pt}\texttt{Wolfram}\hspace{4pt}} &
                 \rotatebox{90}{\hspace{4pt}\texttt{SpheroidalWaves.jl}\hspace{4pt}} \\
             \hline
@@ -194,7 +194,7 @@ The functions `dmn`, `amn`, and `kmn` expose angular expansion weights, coeffici
 
 Second wave parameter derivatives use finite differences of analytic first derivatives with step-size refinement. Differentiated equations provide coordinate derivatives through fourth order, including one-sided endpoint limits. Complex-parameter continuation matches angular profiles and phase, reporting unresolved continuation. `angular_zeros` finds first-kind angular zeros and stationary points for real $c$. `radial_zeros` provides equivalent searches for kinds one and two on nonsingular finite intervals with real $c\ne0$.
 
-Input checks enforce integer order and degree, valid coordinates, and supported option combinations. Requested precision selects `Float64` or `BigFloat` for real and imaginary parts of returned values. Thread-safe evaluation keeps working data separate between simultaneous calculations, at the cost of additional memory. Tests compare simultaneous and sequential calls and verify preservation of unrelated `BigFloat` precision and rounding. [`SpheroidalWaves_jll`](https://github.com/JuliaBinaryWrappers/SpheroidalWaves_jll.jl) and [`Yggdrasil`](https://github.com/JuliaPackaging/Yggdrasil/blob/master/S/SpheroidalWaves/build_tarballs.jl) distribute compiled libraries, reducing compiler requirements.
+Input checks enforce integer order and degree, valid coordinates, and supported option combinations. Requested precision selects `Float64` or `BigFloat` for real and imaginary parts of returned values. Thread-safe evaluation keeps working data separate between simultaneous calculations, at the cost of additional memory. Tests compare simultaneous and sequential calls and verify preservation of unrelated `BigFloat` precision and rounding. [`SpheroidalWaves_jll`](https://github.com/JuliaBinaryWrappers/SpheroidalWaves_jll.jl) [@spheroidalwaves_jll] and [`Yggdrasil`](https://github.com/JuliaPackaging/Yggdrasil/blob/master/S/SpheroidalWaves/build_tarballs.jl) distribute compiled libraries, reducing compiler requirements.
 
 # Research impact statement
 
