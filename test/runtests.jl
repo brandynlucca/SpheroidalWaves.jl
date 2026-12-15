@@ -381,22 +381,19 @@ if test_group_selected("api-and-precision")
             @test_throws ArgumentError eigenvalue_sweep(0, 0, [1im]; evaluator = identity)
         end
 
-        @testset "Inline angular and radial references" begin
-            angular_reference_cases = [
-                ((0, 0, 0.0, 0.3), 1.0, 0.0),
-                ((0, 1, 0.0, 0.3), 0.3, 1.0),
-                ((1, 1, 0.3, 0.0), -1.001795214382128, 0.0),
-                ((1, 1, 0.0, 0.3), -sqrt(0.91), 0.3 / sqrt(0.91)),
-                ((1, 2, 0.5, 0.25), -0.7309295344004918, -2.7222906159495754),
-                ((2, 3, 1.0, 0.5), 5.65036805385163, 3.4543263211124438),
-                ((2, 5, 10.0, 0.6), 13.831303334796436, 21.40430253808833)
-            ]
-            for ((m, n, c, eta), expected_value, expected_derivative) in angular_reference_cases
-                result = smn(m, n, c, eta; spheroid = :prolate, precision = :double)
+        @testset "Angular and radial references" begin
+            # Wolfram|Alpha and Wolfram
+            refs = include("wolfram_references.jl")
+            # Analytic spherical limit
+            spherical = (1, 1, 0, 3//10, -sqrt(0.91), 0.3 / sqrt(0.91))
+            for (m, n, c, eta, expected_value, expected_derivative) in
+                (refs.angular..., refs.origin, spherical)
+                result = smn(m, n, Float64(c), Float64(eta); spheroid = :prolate, precision = :double)
                 @test isapprox(result.value[1], expected_value; atol = 1e-11, rtol = 1e-11)
                 @test isapprox(result.derivative[1], expected_derivative; atol = 1e-11, rtol = 1e-11)
             end
 
+            # MSWF Prolate_swf sample files profcndat.txt and profort20.txt
             x_prolate = [1.1]
             prolate_r1_l0 = [-6.32691894914518e-3]
             prolate_r1d_l0 = [-1.47014223025242e0]
@@ -434,26 +431,12 @@ if test_group_selected("api-and-precision")
             assert_allclose(real.(rp2_l1.derivative), prolate_r2d_l1; atol = 1e-12)
             assert_allclose(imag.(rp2_l1.derivative), [0.0]; atol = 1e-12)
 
-            # Independent radial reference values.
-            radial_kind1_reference_cases = [
-                ((0, 0, 0.5, 1.5), 0.9355129525869241),
-                ((0, 1, 1.0, 2.0), 0.45603690333332372100494242600202824193682868459324),
-                ((2, 3, 2.0, 1.8), 0.1681696391119482)
-            ]
-            for ((m, n, c, x), expected_value) in radial_kind1_reference_cases
+            # Compare to Wolfram values
+            for (kind, m, n, c, x, expected_value) in refs.radial
                 result = rmn(
-                    m, n, c, [x]; spheroid = :prolate, precision = :double, kind = 1)
-                @test isapprox(real(result.value[1]), expected_value; atol = 1e-11, rtol = 1e-11)
-                @test isapprox(imag(result.value[1]), 0.0; atol = 1e-12, rtol = 0.0)
-            end
-
-            radial_kind2_reference_cases = [
-                ((1, 2, 0.5, 1.3), -24.89681123745018),
-            ]
-            for ((m, n, c, x), expected_value) in radial_kind2_reference_cases
-                result = rmn(
-                    m, n, c, [x]; spheroid = :prolate, precision = :double, kind = 2)
-                @test isapprox(real(result.value[1]), expected_value; atol = 1e-10, rtol = 1e-11)
+                    m, n, Float64(c), [Float64(x)]; spheroid = :prolate, precision = :double, kind)
+                atol = kind == 1 ? 1e-11 : 1e-10
+                @test isapprox(real(result.value[1]), Float64(expected_value); atol, rtol = 1e-11)
                 @test isapprox(imag(result.value[1]), 0.0; atol = 1e-12, rtol = 0.0)
             end
 

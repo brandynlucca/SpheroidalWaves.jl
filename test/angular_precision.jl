@@ -13,7 +13,8 @@ using SpheroidalWaves, Test
             end
         end
 
-        # Inline 384-bit independent Legendre-expansion references.
+        # Origin values checked with polynomial_mode in scripts/generate_accuracy_references.py
+        # (mpmath 1.3.0, 384 bits, 48 Ferrers terms, https://dlmf.nist.gov/30.4.E1).
         for (spheroid, m, n, expected) in (
             (:prolate,
             0,
@@ -88,6 +89,7 @@ using SpheroidalWaves, Test
             end
         end
 
+        # Endpoint values and derivatives checked with polynomial_mode above. Norms follow DLMF 30.4.1.
         for (m, n, cr, ci, spheroid, values, norm) in (
             (0,
             2,
