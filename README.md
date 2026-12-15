@@ -82,7 +82,7 @@ See the [documentation](https://brandynlucca.github.io/SpheroidalWaves.jl/dev/) 
 
 ## Attribution
 
-The numerical kernels are based on the spheroidal-wave-function implementations by Arnie Lee Van Buren and Jeffrey Boisvert:
+The numerical kernels are adapted from the spheroidal-wave-function implementations by Arnie Lee Van Buren and Jeffrey Boisvert:
 
 - [Prolate](https://github.com/MathieuandSpheroidalWaveFunctions/Prolate_swf)
 - [Oblate](https://github.com/MathieuandSpheroidalWaveFunctions/Oblate_swf)
