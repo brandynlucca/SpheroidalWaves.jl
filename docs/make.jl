@@ -17,7 +17,8 @@ makedocs(
         "Home" => "index.md",
         "API" => "api.md",
         "Math and Usage" => "math-and-usage.md",
-        "Mathematical Tools" => "mathematical-tools.md"
+        "Mathematical Tools" => "mathematical-tools.md",
+        "Validation" => "validation.md"
     ]
 )
 
