@@ -79,7 +79,7 @@ eigenvalue(1, 2, 5//4; precision_bits=256)
 
 ### Concentration and finite Fourier eigenvalues
 
-For the first-kind angular mode $S_{mn} = S_{0n}$` on $[-1,\,1]$:
+For the first-kind angular mode $S_{mn} = S_{0n}$ on $[-1,\,1]$:
 
 ~~~math
 \int_{-1}^{1}\frac{\sin(c(x-t))}{\pi(x-t)}S_n(t)\,dt
@@ -146,7 +146,7 @@ For order 1 and complex $c=a+ib$, results contain real- and imaginary-direction 
     First derivatives use analytic differentiation unless $h$ is supplied. `diagnostics=true` adds convergence diagnostics, not error bounds. Angular `kind=2` parameter derivatives return `NaN` at $\eta = \pm 1$. Radial calls at $c=0$ require `normalization=:static`.
 
 !!! note "Integral derivatives at zero"
-    First derivatives are $\Lambda_0^\prime = 2/\pi$ and $\mu_1^\prime = -2i/3$, otherwise zero. Second derivatives are $\mu_0^{\prime prime}=-2/9$ and $\mu_2^{\prime \prime}=-8/45$, otherwise zero. `form=:log` returns $-\infty$ and $\infty$ for order 1 and $-\infty$ for order 2. Logarithmic derivatives at zero require `h=nothing`.
+    First derivatives are $\Lambda_0^\prime = 2/\pi$ and $\mu_1^\prime = -2i/3$, otherwise zero. Second derivatives are $\mu_0^{\prime\prime}=-2/9$ and $\mu_2^{\prime \prime}=-8/45$, otherwise zero. `form=:log` returns $-\infty$ and $\infty$ for order 1 and $-\infty$ for order 2. Logarithmic derivatives at zero require `h=nothing`.
 
 ## Inverse bandwidth
 
