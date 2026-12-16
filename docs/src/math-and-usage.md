@@ -153,7 +153,7 @@ Q(0,\eta)=\mathsf Q_n^m(\eta),
 Here $P$ is the default first-kind function, and $A$ denotes the joining sums in [DLMF 30.11.4](https://dlmf.nist.gov/30.11#E4). The second-kind convention is specified by [DLMF 30.5](https://dlmf.nist.gov/30.5) and [30.8(ii)](https://dlmf.nist.gov/30.8#ii).
 
 !!! warning "Second-kind normalization and endpoints"
-    `normalize=true` is unsupported for `kind=2`. Values and coordinate derivatives diverge at $\eta \pm 1$ and return signed one-sided infinities. Singular or numerically unresolved normalization raises an error.
+    `normalize=true` is unsupported for `kind=2`. Values and coordinate derivatives diverge at $\eta = \pm 1$ and return signed one-sided infinities. Singular or numerically unresolved normalization raises an error.
 
 ## Radial functions
 
