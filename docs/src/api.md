@@ -41,4 +41,6 @@ amn
 
 ```@docs
 find_c_for_eigenvalue
+angular_zeros
+radial_zeros
 ```

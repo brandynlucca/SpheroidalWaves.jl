@@ -73,6 +73,7 @@ Pass arrays to `smn` and `rmn` for batch evaluation. Calls are [thread-safe](htt
 - `radial_wronskian`: radial Wronskian
 - `jacobian_eigen`, `jacobian_smn`, and `jacobian_rmn`: derivatives with respect to parameters
 - `find_c_for_eigenvalue`: inverse characteristic-value calculation
+- `angular_zeros` and `radial_zeros`: zeros and stationary points in the coordinate
 
 The main options are `spheroid=:prolate` or `:oblate`, `precision=:double` or `:quad`, and radial `kind=1:4`.
 

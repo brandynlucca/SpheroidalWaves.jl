@@ -10,13 +10,20 @@ SpheroidalWaves.jl provides fast Julia bindings to native Fortran kernels for sp
 
 - `smn`
 - `rmn`
+- `spheroidal`
 - `eigenvalue`
+- `eigenvalue_sweep`
 - `accuracy`
 - `radial_wronskian`
 - `jacobian_eigen`
 - `jacobian_smn`
 - `jacobian_rmn`
+- `dmn`
+- `kmn`
+- `amn`
 - `find_c_for_eigenvalue`
+- `angular_zeros`
+- `radial_zeros`
 
 ## Quick Start
 
