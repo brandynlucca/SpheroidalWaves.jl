@@ -10,6 +10,7 @@ export dmn, kmn, amn
 export eigenvalue, eigenvalue_sweep
 export jacobian_eigen, jacobian_smn, jacobian_rmn, find_c_for_eigenvalue
 export radial_wronskian, accuracy
+export angular_zeros, radial_zeros
 
 const _backend_libraries = Dict{Symbol, Union{Nothing, String}}(
     :double => nothing,
