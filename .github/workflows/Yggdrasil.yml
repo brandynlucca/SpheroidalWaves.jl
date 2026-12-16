@@ -145,6 +145,15 @@ jobs:
         run: |
           ulimit -v 3145728
           julia --heap-size-hint=1G --project=@binarybuilder contrib/yggdrasil/build_tarballs.jl "$BUILD_TARGET" --verbose
+      - name: Check license files in the archive
+        run: |
+          shopt -s nullglob
+          archives=(products/SpheroidalWaves.v*.tar.gz)
+          test "${#archives[@]}" -eq 1
+          for license in LICENSE deps/licenses/MSWF-LICENSE.txt; do
+            member="share/licenses/SpheroidalWaves/$(basename "$license")"
+            tar -xzOf "${archives[0]}" "$member" | cmp - "$license"
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:

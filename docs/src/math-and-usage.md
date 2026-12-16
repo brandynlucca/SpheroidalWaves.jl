@@ -4,11 +4,14 @@ Integer order and degree are bounded by $0 \leq m \leq n$. The parameter $c$ and
 
 ## [Precision and outputs](@id precision-and-outputs)
 
-~~~julia
+~~~@example usage
+using SpheroidalWaves # hide
 s = smn(1, 2, 1.25, [-0.3, 0.3]; precision=:quad)
 r = rmn(1, 2, 1.25, 2.0; precision=:quad)
 s.value
 s.derivative
+@assert eltype(s.value) === BigFloat && eltype(r.value) === Complex{BigFloat} # hide
+@assert length(r.value) == 1 && isapprox(s.value[1], -s.value[2]; rtol=1e-30) # hide
 ~~~
 
 `value` and `derivative` are vectors; scalar coordinates give length-one vectors. The derivative is with respect to the coordinate.
@@ -36,8 +39,8 @@ Without `precision_bits`, `precision=:quad` uses fixed native quad arithmetic (1
 
 Construct decimal inputs from strings within the precision scope. Widening `0.65` after Julia has rounded it to `Float64` cannot recover lost digits:
 
-~~~julia
-setprecision(BigFloat, 256) do
+~~~@example usage
+comparison = setprecision(BigFloat, 256) do
     c, eta = parse.(BigFloat, ("0.65", "0.3"))
     s = smn(2, 3, c, eta; precision=:quad)
     # Compare using exactly representable inputs.
@@ -45,18 +48,21 @@ setprecision(BigFloat, 256) do
     q = only(rmn(0, 1, 1.0, 2.0; precision=:quad).value)
     (output_bits=precision(real(q)), difference=abs(Complex{BigFloat}(d) - q))
 end
+@assert comparison.output_bits == 256 && comparison.difference < 1e-15 # hide
 ~~~
 
 The difference measures agreement, not an accuracy guarantee. `accuracy` provides value estimates, not rigorous bounds or derivative certification.
 
 ### Explicit arbitrary precision
 
-Use `precision_bits=p` ($p \geq 2$) with `smn`, `rmn`, `spheroidal`, `eigenvalue`, `dmn`, `amn`, `kmn`, `eigenvalue_sweep`, `find_c_for_eigenvalue`, `radial_wronskian`, `accuracy`, coordinate-zero searches, and Jacobians of either parameter-derivative order. Supplying $h$ selects finite differences; the step and adaptive tolerances then control derivative accuracy separately from arithmetic precision. Automatic second-order wave Jacobians refine a fourth-order stencil of analytic first derivatives.
+Use `precision_bits=p` ($p \geq 2$) with `smn`, `rmn`, `spheroidal`, `eigenvalue`, `dmn`, `amn`, `kmn`, `eigenvalue_sweep`, `find_c_for_eigenvalue`, `radial_wronskian`, `accuracy`, `angular_zeros`, `radial_zeros`, and Jacobians of either parameter-derivative order. Supplying $h$ selects finite differences; the step and adaptive tolerances then control derivative accuracy separately from arithmetic precision. Automatic second-order wave Jacobians refine a fourth-order stencil of analytic first derivatives.
 
-~~~julia
+~~~@example usage
 lambda = eigenvalue(1, 2, 5//4; precision_bits=256)
 d = dmn(1, 2, 5//4; precision_bits=256, normalize=true)
 precision(lambda) # 256
+@assert precision(lambda) == 256 && precision(first(d.coefficients)) == 256 && d.converged # hide
+@assert isapprox(lambda, eigenvalue(1, 2, 1.25; precision=:quad); rtol=1e-30) # hide
 ~~~
 
 Outputs have `p`-bit `BigFloat` components regardless of ambient precision. Use rational or sufficiently precise inputs. Guarded calculations refine precision and expansion length; failed precision refinement or insufficient `max_terms` throws. Branch continuation can fail near coalescing modes. Defaults stay unchanged; rigorous error bounds and correct rounding are not guaranteed.
@@ -69,11 +75,12 @@ CMake compiles the shared Fortran kernels for each backend. Source builds need M
 
 Calls are thread-safe. Start Julia with `julia --threads=auto --project`:
 
-~~~julia
+~~~@example usage
 parameters = [0.5, 1.0, 1.5, 2.0]
 tasks = [Threads.@spawn smn(1, 2, c, [-0.3, 0.3]; precision=:quad)
          for c in parameters]
 results = fetch.(tasks)
+@assert all(t.value == smn(1, 2, c, [-0.3, 0.3]; precision=:quad).value for (t, c) in zip(results, parameters)) # hide
 ~~~
 
 Keep shared inputs unchanged and use separate output buffers for each task.
@@ -108,9 +115,12 @@ For real `c` and fixed `m`:
 
 `normalize=true` multiplies by the reciprocal square root of this norm, giving unit norm. For complex `c`, normalization is continued analytically; it is not a unit integral of the squared magnitude. See [DLMF 30.4](https://dlmf.nist.gov/30.4).
 
-~~~julia
+~~~@example usage
 smn(1, 1, 0.0, 0.3).value  # approximately [-0.953939201416946]
 smn(1, 2, 1.25, [-0.3, 0.3]; normalize=true, precision=:quad)
+@assert isapprox(only(smn(1, 1, 0.0, 0.3).value), -0.953939201416946; atol=1e-15) # hide
+unit, ms = (smn(1, 2, 1.25, [-0.3, 0.3]; normalize, precision=:quad).value for normalize in (true, false)) # hide
+@assert isapprox(unit, ms / sqrt(big(12) / 5); rtol=1e-30) # hide
 ~~~
 
 ### First-kind endpoints
@@ -128,14 +138,21 @@ The regular angular solution factors as $S_{mn}(c,\eta)=(1-\eta^2)^{m/2}F(\eta)$
 
 For $m=2$, differentiation gives $S'_{2n}(c,1)=-2F(1)$ and $S'_{2n}(c,-1)=2F(-1)$. For example, `smn(2,3,0.65,1)` returns a zero value and a derivative of approximately $-29.53$. At $c=0$, $S_{23}(0,\eta)=15\eta(1-\eta^2)$ has the endpoint derivative $-30$. The singular coefficients of the differential equation do not require the regular solution's derivative to diverge. Other evaluators may omit these limits or return zero at an endpoint where the slope is nonzero.
 
+~~~@setup usage
+endpoint = smn(2, 3, 0.65, 1)
+@assert only(endpoint.value) == 0 && round(only(endpoint.derivative); digits=2) == -29.53
+@assert only(smn(2, 3, 0.0, 1).derivative) ≈ -30
+~~~
+
 Higher coordinate derivatives have their own finite or divergent limits. `accuracy(...; target=:angular)` returns $-1$ at endpoints because no calibrated digit estimate is available there.
 
 ### Second kind
 
 `kind=2` selects the Ferrers-branch `Qs`:
 
-~~~julia
+~~~@example usage
 q = smn(1, 2, 1.25, [-0.3, 0.3]; kind=2, precision=:quad)
+@assert isapprox(q.value[1], q.value[2]; rtol=1e-30) # hide
 ~~~
 
 Its parity, zero-parameter limit, and normalization are
@@ -153,7 +170,7 @@ Q(0,\eta)=\mathsf Q_n^m(\eta),
 Here $P$ is the default first-kind function, and $A$ denotes the joining sums in [DLMF 30.11.4](https://dlmf.nist.gov/30.11#E4). The second-kind convention is specified by [DLMF 30.5](https://dlmf.nist.gov/30.5) and [30.8(ii)](https://dlmf.nist.gov/30.8#ii).
 
 !!! warning "Second-kind normalization and endpoints"
-    `normalize=true` is unsupported for `kind=2`. Values and coordinate derivatives diverge at $\eta \pm 1$ and return signed one-sided infinities. Singular or numerically unresolved normalization raises an error.
+    `normalize=true` is unsupported for `kind=2`. Values and coordinate derivatives diverge at $\eta = \pm 1$ and return signed one-sided infinities. Singular or numerically unresolved normalization raises an error.
 
 ## Radial functions
 
@@ -171,9 +188,12 @@ Here $P$ is the default first-kind function, and $A$ denotes the joining sums in
 | `3` | Third kind: $R^{(3)}_{mn} = R^{(1)}_{mn} + i R^{(2)}_{mn}$ |
 | `4` | Fourth kind: $R^{(4)}_{mn} = R^{(1)}_{mn} - i R^{(2)}_{mn}$ |
 
-~~~julia
-rmn(1, 2, 1.25, [1.5, 2.0]; kind=2, precision=:quad)
-rmn(1, 2, 1.25, [0.0, 1.0]; spheroid=:oblate, kind=3, precision=:quad)
+~~~@example usage
+R2 = rmn(1, 2, 1.25, [1.5, 2.0]; kind=2, precision=:quad)
+R3 = rmn(1, 2, 1.25, [0.0, 1.0]; spheroid=:oblate, kind=3, precision=:quad)
+@assert all(isfinite, R2.value) && all(iszero ∘ imag, R2.value) # hide
+R1o, R2o = (rmn(1, 2, 1.25, [0.0, 1.0]; spheroid=:oblate, kind, precision=:quad) for kind in 1:2) # hide
+@assert isapprox(R3.value, R1o.value .+ im .* R2o.value; rtol=1e-30) # hide
 ~~~
 
 !!! warning "Radial domain"
@@ -181,8 +201,9 @@ rmn(1, 2, 1.25, [0.0, 1.0]; spheroid=:oblate, kind=3, precision=:quad)
 
 `normalization=:static` evaluates $c^{-n}R_1$ or $c^{n+1}R_2$, including their finite limits at $c=0$. It supports kinds 1 and 2 in `rmn`, `jacobian_rmn`, `radial_wronskian`, and radial `accuracy`.
 
-~~~julia
+~~~@example usage
 rmn(0, 1, 0, 2; normalization=:static) # value ≈ [2/3]
+@assert only(rmn(0, 1, 0, 2; normalization=:static).value) ≈ 2 / 3 # hide
 ~~~
 
 ## Complex branches
@@ -191,25 +212,29 @@ Complex coordinates continue the real-coordinate normalization on these cuts:
 
 | Function | Excluded coordinates |
 |:--|:--|
-| Angular | Real rays `z < -1` and `z > 1` |
-| Prolate radial | Real segment `-1 ≤ z < 1` |
-| Oblate radial | Imaginary rays `z=iy`, `abs(y) ≥ 1` |
+| Angular | Real rays $z < -1$ and $z > 1$ |
+| Prolate radial | Real segment $-1 \leq z < 1$ |
+| Oblate radial | Imaginary rays $z = iy$, $\|y\| \leq 1$ |
 
 Angular $z = \pm 1$ and prolate $z=1$ retain their one-sided endpoint conventions. Oblate continuation passes through $z=0$. Coordinate order does not change the branch. Complex coordinates support the same derivative, scaling, and degree-range options. Use `accuracy(...; diagnostics=true)` for convergence and conditioning estimates.
 
 Validation samples cover both geometries, real and complex parameters and coordinates, and supported kinds and normalizations. Difficult cases include small parameters, angular $c=200$, nonzero-parameter $m=n=50$ and $n=60$, scaled $m=n=200$ at $c=0$, cancellation, zeros, endpoints, and cut approaches at distances $2^{-12}$ and $2^{-40}$. Values and derivatives are checked separately against exact or independent high-precision references, using absolute errors near zeros. These samples do not establish accuracy throughout the domain.
 
-~~~julia
+~~~@example usage
 smn(1, 2, 1.25, 0.3 + 0.2im; derivatives=2)
 rmn(1, 2, 1.25, [1.5 + 0.2im, 2.0 - 0.1im]; kind=3)
+z, c = 0.3 + 0.2im, 1.25 # hide
+Sz, λ = smn(1, 2, c, z; derivatives=2), eigenvalue(1, 2, c) # hide
+S, dS, d2S = only(Sz.value), only(Sz.derivative), only(Sz.second_derivative) # hide
+@assert isapprox(d2S, (2z * dS - (λ - c^2 * z^2 - 1 / (1 - z^2)) * S) / (1 - z^2); rtol=1e-10) # hide
+xz = [1.5 + 0.2im, 2.0 - 0.1im] # hide
+@assert rmn(1, 2, c, xz; kind=3).value ≈ rmn(1, 2, c, xz).value .+ im .* rmn(1, 2, c, xz; kind=2).value # hide
 ~~~
 
 For complex `c`, scalar `eigenvalue`, `smn`, and `rmn` follow degree `n` from `real(c)` along the vertical segment to `c`. Angular normalization and phase follow that branch.
 
 !!! warning "Branch points"
-    Eigenmodes can exchange around a complex branch point.
-    Use `eigenvalue_sweep` to specify another continuation path.
-    Unresolved paths raise an error.
+    Eigenmodes can exchange around a complex branch point. Use `eigenvalue_sweep` to specify another continuation path. Unresolved paths raise an error.
 
 ## Further calculations
 

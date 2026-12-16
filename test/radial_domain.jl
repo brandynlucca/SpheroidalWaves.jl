@@ -177,22 +177,19 @@ end
 end
 
 @testset "Small nonzero radial parameters remain supported" begin
-    # Independent signed reference values, with decimal inputs preserved
-    # for the high-precision second-kind comparisons.
+    # Compare to Wolfram values
+    cases = include(joinpath(@__DIR__, "wolfram_references.jl")).small_radial
     for precision in (:double, :quad)
         lib = SpheroidalWaves.backend_library(; precision)
         if lib === nothing || !isfile(lib)
             @info "Skipping nonzero radial references: backend unavailable." precision
             continue
         end
-        first = rmn(0, 1, big"0.1", [2]; precision, kind = 1)
-        @test only(first.value) ≈ 0.06642698122211762 rtol=5e-15
-        tolerance = precision === :quad ? big"1e-27" : big"5e-15"
-        for (c, expected) in [
-            (big"0.01", big"-2958.897611846449350102731791001293876590218151081837314"),
-            (big"0.001", big"-295837.3950030077336871204221250744159129119120049634542")]
-            second = rmn(0, 1, c, [2]; precision, kind = 2)
-            @test only(second.value) ≈ expected rtol=tolerance
+        for (kind, m, n, c, x, expected) in cases
+            parameter = BigFloat(numerator(c)) / denominator(c)
+            result = rmn(m, n, parameter, [x]; precision, kind)
+            tolerance = kind == 2 && precision === :quad ? big"1e-27" : big"5e-15"
+            @test only(result.value) ≈ expected rtol=tolerance
         end
     end
 end

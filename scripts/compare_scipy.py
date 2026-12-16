@@ -20,6 +20,17 @@ import numpy as np
 import scipy
 from scipy import special
 
+# (m, n, c) of the oblate cancellation fixtures in test/oblate_precision.jl, in file order.
+EXPECTED_ANGULAR_CASES = [(0, 0, 50), (1, 1, 50), (1, 2, 50), (2, 4, 30)]
+# Whitespace-tolerant patterns so formatter changes to the test files do not break parsing.
+ANGULAR_PATTERN = (
+    r'\((\d+),\s*(\d+),\s*(\d+),\s*big"([^"]+)",\s*big"([^"]+)",\s*big"([^"]+)",\s*big"([^"]+)"\)'
+)
+# The radial reference is identified by the call it checks: rmn(0, 1, 1.0, 2.0; ..., kind = 1).
+RADIAL_PATTERN = (
+    r'expected\s*=\s*big"([^"]+)"\s*r\s*=\s*rmn\(\s*0\s*,\s*1\s*,\s*1\.0\s*,\s*2\.0\s*;'
+)
+
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -33,12 +44,20 @@ def main():
     root = next(p for p in Path(__file__).resolve().parents if (p / "Project.toml").is_file())
     angular_path = root / "test" / "oblate_precision.jl"
     radial_path = root / "test" / "quad_precision.jl"
-    pattern = r'\((\d+),(\d+),(\d+),\s*big"([^"]+)",big"([^"]+)",\s*big"([^"]+)",\s*big"([^"]+)"\)'
-    fixtures = re.findall(pattern, angular_path.read_text(encoding="utf-8"))
-    if len(fixtures) != 4:
-        raise ValueError("Expected the four documented oblate cancellation fixtures")
-    radial_ref = re.search(r'expected = big"([^"]+)"', radial_path.read_text(encoding="utf-8")).group(1)
+    fixtures = re.findall(ANGULAR_PATTERN, angular_path.read_text(encoding="utf-8"))
     cases = [(int(m), int(n), int(c)) for m, n, c, *_ in fixtures]
+    if cases != EXPECTED_ANGULAR_CASES:
+        raise ValueError(
+            f"Expected oblate cancellation fixtures {EXPECTED_ANGULAR_CASES} in "
+            f"{angular_path.name}, found {cases}"
+        )
+    radial_matches = re.findall(RADIAL_PATTERN, radial_path.read_text(encoding="utf-8"))
+    if len(radial_matches) != 1:
+        raise ValueError(
+            f"Expected one radial control reference for rmn(0, 1, 1.0, 2.0) in "
+            f"{radial_path.name}, found {len(radial_matches)}"
+        )
+    radial_ref = radial_matches[0]
     cases_julia = ",".join(f"({m},{n},{c})" for m, n, c in cases)
     julia_code = r'''
 using SpheroidalWaves

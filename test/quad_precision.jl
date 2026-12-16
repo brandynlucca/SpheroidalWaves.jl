@@ -26,8 +26,7 @@ end
 @testset "Quad calculations accept ordinary numeric inputs" begin
     lib = SpheroidalWaves.backend_library(; precision = :quad)
     if lib !== nothing && isfile(lib)
-        # Exactly representable inputs isolate calculation precision from input
-        # rounding. An independent reference checks R1 for m=0, n=1, c=1, x=2.
+        # Compare to Wolfram SpheroidalS1
         expected = big"0.45603690333332372100494242600202824193682868459324"
         r = rmn(0, 1, 1.0, 2.0; precision = :quad, kind = 1)
         @test eltype(r.value) === Complex{BigFloat}
