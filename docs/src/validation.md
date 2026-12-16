@@ -1,6 +1,6 @@
 # Validation
 
-The benchmark compares SpheroidalWaves.jl results with published tables and Wolfram|Alpha values for prolate and oblate geometries. The reference data span a range of orders $m$, degrees $n$ and real or complex parameters $c$.
+The benchmark compares `SpheroidalWaves.jl` results with published tables and Wolfram|Alpha values for prolate and oblate geometries. The reference data span a range of orders $m$, degrees $n$ and real or complex parameters $c$.
 
 [Download the benchmark dataset (ZIP)](https://brandynlucca.github.io/SpheroidalWaves.jl/benchmark-data.zip)
 
@@ -33,4 +33,4 @@ Primes denote derivatives with respect to the angular coordinate $\eta$ or the r
 | [Osipov and Rokhlin (2014)](https://doi.org/10.1016/j.acha.2013.04.002) | $\lvert\mu_n\rvert$, $\mu_n S_n$ |
 
 !!! note "Angular sign convention"
-    For the prolate mode $m=0$, $n=1$, `Wolfram|Alpha` can reverse the signs of $S_{01}$, $S_{01}'$, $Q$ and $Q'$ together as $c$ increases. SpheroidalWaves.jl follows the [DLMF sign convention](https://dlmf.nist.gov/30.4#E1), $S_{01}'(c,0)>0$.
+    For the prolate mode $m=0$, $n=1$, `Wolfram|Alpha` can reverse the signs of $S_{01}$, $S_{01}'$, $Q$ and $Q'$ together as $c$ increases. `SpheroidalWaves.jl` follows the [DLMF sign convention](https://dlmf.nist.gov/30.4#E1), $S_{01}'(c,0)>0$.
