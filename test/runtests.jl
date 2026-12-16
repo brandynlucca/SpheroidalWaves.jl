@@ -49,6 +49,8 @@ if test_group_selected("api-and-precision")
             @test :dmn in exported
             @test :kmn in exported
             @test :amn in exported
+            @test :angular_zeros in exported
+            @test :radial_zeros in exported
             @test !(:set_backend_library! in exported)
             @test !(:backend_library in exported)
         end
