@@ -47,6 +47,14 @@ using SpheroidalWaves, Test
     end
 end
 
+@testset "Exported coordinate zero finders" begin
+    # Legendre P_2 vanishes at ±1/sqrt(3).
+    @test angular_zeros(0, 2, 0) ≈ [-1, 1] ./ sqrt(3) rtol=1e-11
+    roots = radial_zeros(0, 0, 2.0, (2.0, 4.0))
+    @test length(roots) == 1
+    @test abs(only(rmn(0, 0, 2.0, roots).value)) < 1e-10
+end
+
 @testset "Focused numerical regressions" begin
     for precision in (:double, :quad)
         lib = SpheroidalWaves.backend_library(; precision)

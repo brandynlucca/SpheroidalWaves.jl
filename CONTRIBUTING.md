@@ -37,7 +37,7 @@ The package uses prebuilt libraries from `SpheroidalWaves_jll` on supported plat
 
 ## Building and testing compiled backends
 
-For Fortran or C changes, build the backends from the working tree and run both compiled and Julia tests. Install CMake 3.15 or later, a Fortran compiler with OpenMP and `REAL(16)` support, a C compiler, and development headers and libraries for MPFR, MPC, and GMP. The [CI workflow](.github/workflows/CI.yml) contains platform setup examples.
+For Fortran or C changes, build the backends from the working tree and run both compiled and Julia tests. Install CMake 3.15 or later, a Fortran compiler with OpenMP and `REAL(16)` support, a C compiler, and development headers and libraries for MPFR, MPC, and GMP. The [CI workflow](.github/workflows/CI.yml) contains platform setup examples. Argument conventions for the kernel entry points (`profcn`, `oblfcn`, `cprofcn`, `coblfcn`) follow the upstream `readme.txt` in each [MSWF repository](https://github.com/MathieuandSpheroidalWaveFunctions).
 
 Set `FC` to select a Fortran compiler and `CMAKE_PREFIX_PATH` when dependency discovery needs an installation prefix. On Windows, provide a compatible MinGW toolchain, `mingw32-make`, and required runtime libraries on `PATH`. The build script selects `MinGW Makefiles` on Windows and accepts a `CMAKE_GENERATOR` override.
 

@@ -51,15 +51,27 @@ end
 
 """
     angular_zeros(m, n, c::Real; stationary=false, spheroid=:prolate,
-                  precision=:double, rtol=nothing, max_points=16384)
+                  precision=:double, rtol=nothing, max_points=16384,
+                  precision_bits=nothing, max_terms=512)
 
-Locate real angular zeros strictly inside (-1,1), or zeros of the first
-derivative with `stationary=true`. A Chebyshev grid is refined until the roots
-stabilize. Function-zero searches additionally require exactly n-m roots.
+Locate real zeros of the first-kind angular function `smn(m, n, c, eta)` strictly
+inside (-1,1), or zeros of its first derivative with `stationary=true`. Returns
+an ascending vector of `Float64` (`:double`) or `BigFloat` (`:quad`) roots.
+A Chebyshev grid is refined until the roots stabilize, and bisection refines each
+sign change to relative tolerance `rtol` (default `1e-12` for `:double`, `1e-28`
+for `:quad`). Sign changes cannot detect roots of even multiplicity.
+Function-zero searches additionally require exactly n-m roots.
 An unresolved search throws an error. Constant functions have no isolated
 stationary points and are rejected for a stationary-point search.
 `precision_bits=p` returns p-bit roots after precision refinement; `rtol` defaults
 to `2^(-p-8)`, and `max_terms` bounds the coefficient expansion.
+
+```jldoctest
+julia> roots = angular_zeros(0, 2, 0);  # Legendre P₂ vanishes at ±1/√3
+
+julia> isapprox(roots, [-1, 1] ./ sqrt(3); rtol=1e-11)
+true
+```
 """
 function angular_zeros(m::Integer, n::Integer, c::Real; stationary::Bool = false,
         spheroid::Symbol = :prolate, precision::Symbol = :double, rtol = nothing, max_points::Integer = 16384,
@@ -90,15 +102,27 @@ end
 
 """
     radial_zeros(m, n, c::Real, (a,b); kind=1, stationary=false,
-                 spheroid=:prolate, precision=:double, rtol=nothing, max_points=16384)
+                 spheroid=:prolate, precision=:double, rtol=nothing, max_points=16384,
+                 precision_bits=nothing, max_terms=512)
 
 Locate zeros of real radial kinds 1 or 2 (or of their coordinate derivatives)
-in a finite closed interval. Require 1<a<b for prolate, 0<=a<b for oblate.
+in a finite closed interval. Require 1<a<b for prolate, 0<=a<b for oblate, and
+real `c != 0`. Returns an ascending vector of `Float64` (`:double`) or `BigFloat`
+(`:quad`) roots, empty if none are found.
 Two refined grids must agree before returning roots; bisection refines each
-sign change. Grid stability is a numerical check, not a proof of completeness.
+sign change to relative tolerance `rtol` (default `1e-12` for `:double`, `1e-28`
+for `:quad`). Sign changes cannot detect roots of even multiplicity, and grid
+stability is a numerical check, not a proof of completeness.
 Use a larger `max_points` for long intervals or highly oscillatory solutions.
 `precision_bits=p` returns p-bit roots after precision refinement; `rtol` defaults
 to `2^(-p-8)`, and `max_terms` bounds the coefficient expansion.
+
+```jldoctest
+julia> roots = radial_zeros(0, 0, 2.0, (2.0, 4.0));
+
+julia> length(roots), maximum(abs, rmn(0, 0, 2.0, roots).value) < 1e-10
+(1, true)
+```
 """
 function radial_zeros(m::Integer, n::Integer, c::Real, interval::Tuple{<:Real, <:Real};
         kind::Integer = 1, stationary::Bool = false, spheroid::Symbol = :prolate,

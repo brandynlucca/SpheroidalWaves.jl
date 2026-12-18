@@ -27,6 +27,9 @@ validation/*
 *~
 .DS_Store
 .scratch/
+/benchmark/data/
+/benchmark/*.zip
+/benchmark/comparison_*.tsv
 
 # Julia
 Manifest.toml
