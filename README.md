@@ -74,6 +74,7 @@ Pass arrays to `smn` and `rmn` for batch evaluation. Calls are [thread-safe](htt
 - `radial_wronskian`: radial Wronskian
 - `jacobian_eigen`, `jacobian_smn`, and `jacobian_rmn`: derivatives with respect to parameters
 - `find_c_for_eigenvalue`: inverse characteristic-value calculation
+- `angular_zeros` and `radial_zeros`: zeros and stationary points in the coordinate
 
 The main options are `spheroid=:prolate` or `:oblate`, `precision=:double` or `:quad`, and radial `kind=1:4`.
 
@@ -83,7 +84,7 @@ See the [documentation](https://brandynlucca.github.io/SpheroidalWaves.jl/dev/) 
 
 ## Attribution
 
-The numerical kernels are based on the spheroidal-wave-function implementations by Arnie Lee Van Buren and Jeffrey Boisvert:
+The numerical kernels are adapted from the spheroidal-wave-function implementations by Arnie Lee Van Buren and Jeffrey Boisvert:
 
 - [Prolate](https://github.com/MathieuandSpheroidalWaveFunctions/Prolate_swf)
 - [Oblate](https://github.com/MathieuandSpheroidalWaveFunctions/Oblate_swf)

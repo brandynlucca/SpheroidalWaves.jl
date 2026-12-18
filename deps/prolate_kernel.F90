@@ -10,6 +10,10 @@
 ! Original upstream source:
 !   https://github.com/MathieuandSpheroidalWaveFunctions/Prolate_swf
 !
+! Original prolate_swf: Copyright (c) 2021 Arnie Lee Van Buren, MIT License.
+!   See deps/licenses/MSWF-LICENSE.txt.
+! Modifications: Copyright (c) 2026 Brandyn M. Lucca, GPL-3.0. See LICENSE.
+!
 !
 ! Modified by: Brandyn M. Lucca; October 2026
 ! Local modifications in this copy:

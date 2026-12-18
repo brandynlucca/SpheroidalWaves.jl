@@ -21,6 +21,7 @@ cmake -S . -B build-binarybuilder \
 cmake --build build-binarybuilder --parallel 1
 cmake --install build-binarybuilder
 install_license LICENSE
+install_license deps/licenses/MSWF-LICENSE.txt
 """
 
 platforms = supported_platforms()

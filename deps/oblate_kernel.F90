@@ -10,6 +10,10 @@
 ! Original upstream source:
 !   https://github.com/MathieuandSpheroidalWaveFunctions/oblate_swf
 !
+! Original oblate_swf: Copyright (c) 2021 Arnie Lee Van Buren, MIT License.
+!   See deps/licenses/MSWF-LICENSE.txt.
+! Modifications: Copyright (c) 2026 Brandyn M. Lucca, GPL-3.0. See LICENSE.
+!
 ! Local modifications in this copy:
 !   1) Added local `oblate_parameters` module defaults with debug/warn/output disabled.
 !   2) Retained in-memory callable API (`oblfcn`) for integration use.
